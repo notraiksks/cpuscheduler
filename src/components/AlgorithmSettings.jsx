@@ -23,6 +23,8 @@ export function AlgorithmSettings({
   onQuantumChange,
   onSimulate,
 }) {
+  const selected = ALGORITHMS.find((option) => option.value === algorithm)
+
   return (
     <Card className="w-full lg:w-90 lg:shrink-0">
       <CardHeader>
@@ -47,6 +49,7 @@ export function AlgorithmSettings({
               ))}
             </SelectContent>
           </Select>
+          <p className="text-xs leading-relaxed text-muted-foreground">{selected.summary}</p>
         </div>
 
         {algorithm === 'RR' && (
@@ -58,6 +61,7 @@ export function AlgorithmSettings({
               aria-invalid={Boolean(quantumError)}
               value={quantum}
               onChange={(event) => onQuantumChange(event.target.value)}
+              onKeyDown={(event) => event.key === 'Enter' && onSimulate()}
             />
             {quantumError && <span className="text-[11px] text-destructive">{quantumError}</span>}
           </div>
@@ -69,9 +73,14 @@ export function AlgorithmSettings({
           queue before the preempted process.
         </div>
 
-        <Button className="mt-auto h-10" onClick={onSimulate} disabled={!canSimulate}>
-          <Play /> Simulate
-        </Button>
+        <div className="mt-auto flex flex-col gap-2">
+          <Button className="h-10" onClick={onSimulate} disabled={!canSimulate}>
+            <Play /> Simulate
+          </Button>
+          <p className="text-center text-[11px] text-muted-foreground">
+            {canSimulate ? 'Tip: press Enter in any field to simulate.' : 'Fix the highlighted fields to enable Simulate.'}
+          </p>
+        </div>
       </CardContent>
     </Card>
   )

@@ -4,6 +4,12 @@ import { Card, CardAction, CardContent, CardHeader } from '@/components/ui/card'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { colorOf } from '@/lib/processes'
 
+// Every time unit gets at least this many pixels; longer timelines scroll sideways
+// instead of squeezing labels together.
+const MIN_UNIT_WIDTH = 30
+// Roughly the chart width on a laptop screen; wider timelines will need scrolling.
+const DESKTOP_CHART_WIDTH = 1300
+
 // Converts a time value into a horizontal position (percent of the whole timeline).
 function percent(time, totalTime) {
   return (time / totalTime) * 100
@@ -50,70 +56,81 @@ function Timeline({ result }) {
   const preemptions = findPreemptions(timeline, rows)
   const ticks = [...new Set([0, ...timeline.map((slice) => slice.end)])]
   const pids = rows.map((row) => row.pid)
+  const chartWidth = totalTime * MIN_UNIT_WIDTH
+  const scrollHint =
+    chartWidth > DESKTOP_CHART_WIDTH ? '' : 'lg:hidden'
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1.5">
-        {/* Preemption markers */}
-        <div className="relative h-4">
-          {preemptions.map((slice) => (
-            <span
-              key={`${slice.pid}-${slice.end}`}
-              className="absolute -translate-x-1/2 text-[10px] font-bold text-red-600"
-              style={{ left: `${percent(slice.end, totalTime)}%` }}
-            >
-              ▼
-            </span>
-          ))}
-        </div>
+      <div className="overflow-x-auto pb-1">
+        <div className="flex flex-col gap-1.5 px-3" style={{ minWidth: chartWidth }}>
+          {/* Preemption markers */}
+          <div className="relative h-4">
+            {preemptions.map((slice) => (
+              <span
+                key={`${slice.pid}-${slice.end}`}
+                className="absolute -translate-x-1/2 text-[10px] font-bold text-red-600"
+                style={{ left: `${percent(slice.end, totalTime)}%` }}
+              >
+                ▼
+              </span>
+            ))}
+          </div>
 
-        {/* Process and idle slices */}
-        <div className="flex h-14 overflow-hidden rounded-lg border">
-          {timeline.map((slice) => {
-            const isIdle = slice.pid === null
-            const name = isIdle ? 'Idle' : slice.pid
-            return (
-              <Tooltip key={`${name}-${slice.start}`}>
-                <TooltipTrigger asChild>
-                  <div
-                    className={
-                      isIdle
-                        ? 'flex min-w-0 flex-col items-center justify-center border-x border-dashed border-muted-foreground/50 bg-muted text-muted-foreground'
-                        : 'flex min-w-0 flex-col items-center justify-center border-r-2 border-background text-white last:border-r-0'
-                    }
-                    style={{
-                      width: `${percent(slice.end - slice.start, totalTime)}%`,
-                      background: isIdle ? undefined : colorOf(slice.pid),
-                    }}
-                  >
-                    <span className="truncate text-[13px] font-semibold">{name}</span>
-                    <span className="truncate text-[10px] opacity-85">
-                      {slice.start}–{slice.end}
-                    </span>
-                  </div>
-                </TooltipTrigger>
-                <TooltipContent>
-                  {name}: {slice.start} → {slice.end} ({slice.end - slice.start} unit
-                  {slice.end - slice.start === 1 ? '' : 's'})
-                </TooltipContent>
-              </Tooltip>
-            )
-          })}
-        </div>
+          {/* Process and idle slices */}
+          <div className="flex h-14 overflow-hidden rounded-lg border">
+            {timeline.map((slice) => {
+              const isIdle = slice.pid === null
+              const name = isIdle ? 'Idle' : slice.pid
+              return (
+                <Tooltip key={`${name}-${slice.start}`}>
+                  <TooltipTrigger asChild>
+                    <div
+                      className={
+                        isIdle
+                          ? 'flex min-w-0 flex-col items-center justify-center border-x border-dashed border-muted-foreground/50 bg-muted text-muted-foreground'
+                          : 'flex min-w-0 flex-col items-center justify-center border-r-2 border-background text-white last:border-r-0'
+                      }
+                      style={{
+                        width: `${percent(slice.end - slice.start, totalTime)}%`,
+                        background: isIdle ? undefined : colorOf(slice.pid),
+                      }}
+                    >
+                      <span className="truncate text-[13px] font-semibold">{name}</span>
+                      <span className="truncate text-[10px] opacity-85">
+                        {slice.start}–{slice.end}
+                      </span>
+                    </div>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    {name}: {slice.start} → {slice.end} ({slice.end - slice.start} unit
+                    {slice.end - slice.start === 1 ? '' : 's'})
+                  </TooltipContent>
+                </Tooltip>
+              )
+            })}
+          </div>
 
-        {/* Time axis */}
-        <div className="relative h-4 text-[11px] text-muted-foreground">
-          {ticks.map((time) => (
-            <span
-              key={time}
-              className="absolute -translate-x-1/2 first:translate-x-0 last:-translate-x-full"
-              style={{ left: `${percent(time, totalTime)}%` }}
-            >
-              {time}
-            </span>
-          ))}
+          {/* Time axis */}
+          <div className="relative h-4 text-[11px] text-muted-foreground">
+            {ticks.map((time) => (
+              <span
+                key={time}
+                className="absolute -translate-x-1/2"
+                style={{ left: `${percent(time, totalTime)}%` }}
+              >
+                {time}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
+
+      {chartWidth > 600 && (
+        <p className={`text-[11px] text-muted-foreground ${scrollHint}`}>
+          Scroll the chart sideways to see the full timeline.
+        </p>
+      )}
 
       {/* Legend */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">

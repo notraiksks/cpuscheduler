@@ -108,6 +108,7 @@ function App() {
             onRemove={removeProcess}
             onRandom={randomize}
             onReset={reset}
+            onSubmit={runSimulation}
           />
           <AlgorithmSettings
             algorithm={algorithm}

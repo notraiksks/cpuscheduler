@@ -18,9 +18,23 @@ export const PROCESS_COLORS = [
 ]
 
 export const ALGORITHMS = [
-  { value: 'FCFS', label: 'FCFS (Non-preemptive)' },
-  { value: 'SJF', label: 'SJF (Non-preemptive)' },
-  { value: 'RR', label: 'Round Robin (Preemptive)' },
+  {
+    value: 'FCFS',
+    label: 'FCFS (Non-preemptive)',
+    summary: 'Runs processes in the order they arrive. Each one keeps the CPU until it finishes.',
+  },
+  {
+    value: 'SJF',
+    label: 'SJF (Non-preemptive)',
+    summary:
+      'When the CPU is free, picks the arrived process with the shortest burst time. It then runs to completion.',
+  },
+  {
+    value: 'RR',
+    label: 'Round Robin (Preemptive)',
+    summary:
+      'Each process runs for at most one time quantum, then goes to the back of the ready queue if it still has work left.',
+  },
 ]
 
 // Process IDs follow table order: row 0 is P1, row 1 is P2, ...

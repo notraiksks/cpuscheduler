@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/table'
 import { MAX_PROCESSES, colorOf, pidOf } from '@/lib/processes'
 
-function NumberField({ value, error, onChange, label }) {
+function NumberField({ value, error, onChange, onEnter, label }) {
   return (
     <div className="flex flex-col gap-1">
       <Input
@@ -23,6 +23,7 @@ function NumberField({ value, error, onChange, label }) {
         aria-invalid={Boolean(error)}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => event.key === 'Enter' && onEnter()}
         className="w-28"
       />
       {error && <span className="text-[11px] text-destructive">{error}</span>}
@@ -30,7 +31,16 @@ function NumberField({ value, error, onChange, label }) {
   )
 }
 
-export function ProcessTable({ processes, errors, onChange, onAdd, onRemove, onRandom, onReset }) {
+export function ProcessTable({
+  processes,
+  errors,
+  onChange,
+  onAdd,
+  onRemove,
+  onRandom,
+  onReset,
+  onSubmit,
+}) {
   return (
     <Card className="flex-1">
       <CardHeader className="flex flex-wrap items-start justify-between gap-3">
@@ -78,6 +88,7 @@ export function ProcessTable({ processes, errors, onChange, onAdd, onRemove, onR
                       value={process.arrival}
                       error={errors[index].arrival}
                       onChange={(value) => onChange(index, 'arrival', value)}
+                      onEnter={onSubmit}
                     />
                   </TableCell>
                   <TableCell>
@@ -86,6 +97,7 @@ export function ProcessTable({ processes, errors, onChange, onAdd, onRemove, onR
                       value={process.burst}
                       error={errors[index].burst}
                       onChange={(value) => onChange(index, 'burst', value)}
+                      onEnter={onSubmit}
                     />
                   </TableCell>
                   <TableCell>
